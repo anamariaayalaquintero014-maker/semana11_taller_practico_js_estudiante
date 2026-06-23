@@ -39,19 +39,18 @@ function obtenerEtiquetaProducto(producto) {
 
 function validarRegistro(datos) {
   const errores = [];
+  const cantidad = Number(datos.cantidad);
 
   if (limpiarTexto(datos.responsable).length < 3) {
     errores.push("El responsable debe tener minimo 3 caracteres.");
   }
 
-  // Pista tecnica: revisa si aqui se compara o se asigna.
-  if (datos.producto = "") {
+  if (datos.producto === "") {
     errores.push("Debe seleccionar un producto.");
   }
 
-  // Pista tecnica: revisa el nombre del arreglo usado para almacenar errores.
-  if (datos.cantidad <= 0) {
-    errors.push("La cantidad debe ser mayor que 0.");
+  if (!Number.isFinite(cantidad) || cantidad <= 0) {
+    errores.push("La cantidad debe ser mayor que 0.");
   }
 
   if (datos.dia === "") {
@@ -63,15 +62,15 @@ function validarRegistro(datos) {
 
 function clasificarCantidad(producto, cantidad) {
   const limite = UMBRALES_PRODUCTO[producto] || 0;
+  const cantidadNumero = Number(cantidad);
 
-  // Pista tecnica: esta condicion altera el valor recibido.
-  if (cantidad = 0) {
+  if (!Number.isFinite(cantidadNumero) || cantidadNumero === 0) {
     return "Sin dato";
   }
 
-  if (cantidad >= limite) {
+  if (cantidadNumero >= limite) {
     return "Alta";
-  } else if (cantidad >= limite / 2) {
+  } else if (cantidadNumero >= limite / 2) {
     return "Media";
   } else {
     return "Baja";
@@ -82,8 +81,7 @@ function obtenerDatosFormulario() {
   return {
     responsable: document.getElementById("responsable").value,
     producto: document.getElementById("producto").value,
-    // Pista tecnica: los valores de input llegan como texto.
-    cantidad: document.getElementById("cantidad").value,
+    cantidad: Number(document.getElementById("cantidad").value),
     dia: document.getElementById("dia").value,
     observaciones: document.getElementById("observaciones").value
   };
@@ -103,8 +101,7 @@ function registrarProduccion(evento) {
   const datos = obtenerDatosFormulario();
   const errores = validarRegistro(datos);
 
-  // Pista tecnica: revisa si esta condicion permite avanzar cuando no hay errores.
-  if (errores.length >= 0) {
+  if (errores.length > 0) {
     mostrarMensaje(errores.join(" "), "error");
     return;
   }
@@ -112,7 +109,7 @@ function registrarProduccion(evento) {
   const nuevoRegistro = {
     responsable: limpiarTexto(datos.responsable),
     producto: datos.producto,
-    cantidad: datos.cantidad,
+    cantidad: Number(datos.cantidad),
     dia: datos.dia,
     observaciones: limpiarTexto(datos.observaciones),
     nivel: clasificarCantidad(datos.producto, datos.cantidad)
@@ -136,8 +133,7 @@ function renderTabla() {
     return;
   }
 
-  // Pista tecnica: revisa el limite del ciclo.
-  for (let i = 0; i <= registros.length; i++) {
+  for (let i = 0; i < registros.length; i++) {
     const item = registros[i];
     const fila = document.createElement("tr");
 
@@ -155,11 +151,11 @@ function renderTabla() {
 }
 
 function calcularResumen(lista) {
-  let totalCantidad = "";
+  let totalCantidad = 0;
   const totalRegistros = lista.length;
 
   for (let i = 0; i < lista.length; i++) {
-    totalCantidad += lista[i].cantidad;
+    totalCantidad += Number(lista[i].cantidad) || 0;
   }
 
   const promedio = totalRegistros > 0 ? totalCantidad / totalRegistros : 0;
@@ -208,8 +204,7 @@ function cargarDatosEjemplo() {
 
 function limpiarTodo() {
   registros.length = 0;
-  // Pista tecnica: revisa si el nombre de la funcion coincide con el que existe.
-  renderTable();
+  renderTabla();
   renderResumen();
   mostrarMensaje("Registros eliminados.", "ok");
 }
@@ -224,8 +219,7 @@ function inicializarEventos() {
   }
 
   if (btnEjemplo) {
-    // Pista tecnica: revisa si se entrega la funcion o si se ejecuta de inmediato.
-    btnEjemplo.addEventListener("click", cargarDatosEjemplo());
+    btnEjemplo.addEventListener("click", cargarDatosEjemplo);
   }
 
   if (btnLimpiar) {
